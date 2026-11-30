@@ -2,7 +2,7 @@ import {arrangeScene,createScenePose,defaultCamera,fitScene,floorGeometry,overla
 import {list,put} from './collection.js';
 import {chooseCrop,cropPixels,dragCrop,exportCrop,validCrop} from './crop.js?v=sceneCrop1';
 import {cartonAllowsGloss,cartonMaterials,cartonPrintFaces,cartonSize,cartonThicknessPresets,freshCarton,isCartonMode,normalizeCarton} from './carton.js?v=magneticCenter1';
-import {merch,drawMerch,merchProjection} from './merch.js?v=sceneGround1';
+import {merch,drawMerch,merchProjection} from './merch.js?v=thermocup1';
 import {drawBag,bagInk,bagFormats} from './bag.js?v=sceneGround1';
 import {photoAngle,paintLight} from './light.js?v=layers1';
 import {printPng} from './print.js';
@@ -11,6 +11,7 @@ import {defaultBody,validBody,cylinder,wrapImage,drawGuides} from './cylinder.js
 import * as model from './model.js?v=showcaseHiDpi1';
 import {plane,convex,inside,stamp} from './geometry.js?v=logoEdit2';
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d'), clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
+const thermocupAppearance={cover:'#b6d9d2',handleColor:'#343434',glossy:false,roll:0};
 const teeAppearance={cover:'#ffffff',x:.68,y:.305,width:.175};
 const fresh=mode=>({version:1,mode,crop:null,bagFormat:"standard",...(isCartonMode(mode)?{carton:freshCarton(mode)}:{}),handlePaletteVersion:2,handleColor:mode==="tote"?"#000000":merch[mode]?"#424649":"#343434",bagSide:"front",glossy:mode!=='photo'&&mode!=='tee'&&!isCartonMode(mode),studioLight:100,background:"",bothSides:false,surfaceType:'plane',body:{...defaultBody},photo:'',art:'',name:'',cover:'#ffffff',ink:'',method:'print',opacity:100,intensity:100,x:.5,y:.5,width:.32,angle:0,yaw:-.26,pitch:-.20,zoom:1,mm:0,corners:[[0,0],[1,0],[1,1],[0,1]]});
 let s=fresh('model'),photo,art,bitmap,surface,objectQuad,frameBox,ratio=1,ready=false,editPlane=false,original=false,drag=null,undo=[],redo=[],epoch=0,drawId=0,persistTimer,timer;
@@ -58,6 +59,7 @@ async function newProject(mode, photoData = '',bagFormat='standard') {
  if(merch[mode])state.width=mode==="pen"?.16:.36;
  if(isCartonMode(mode))Object.assign(state,{pitch:-.55,yaw:.42});
  if (mode !== 'photo') state.method = demoFinish;
+ if(mode==='thermocup')Object.assign(state,thermocupAppearance);
  if(mode==='tee')Object.assign(state,{...teeAppearance,pitch:-.20,yaw:.20});
  if(mode==='mug')Object.assign(state,{x:.75,width:.16});
  state.photo = photoData;
@@ -986,7 +988,7 @@ function drawCover(t,angle,method,density) {
 }
 const catalog=[
  {name:'Упаковка',models:['carton','carton0201','rigidBox','magneticBox','bag','bottle']},
- {name:'Посуда',models:['mug','water']},
+ {name:'Посуда',models:['mug','water','thermocup']},
  {name:'Канцелярия',models:['model','pen']},
  {name:'Текстиль',models:['tee','tote']}
 ];
@@ -997,7 +999,7 @@ const catalogModels={
  bottle:{name:'Пакет под бутылку',details:'120 × 360 × 100 мм'},
  ...merch
 };
-const demoModels=['model','mug','bag','bottle','water','pen','tote','tee','carton','carton0201','rigidBox','magneticBox'];
+const demoModels=['model','mug','bag','bottle','water','thermocup','pen','tote','tee','carton','carton0201','rigidBox','magneticBox'];
 const largeShowcase=matchMedia('(min-width: 1440px)');
 const modelCategories=$('modelCategories'),modelCards=$('modelCards');
 let selectedModel=null,category=catalog[2],catalogExpanded=true;
@@ -1086,6 +1088,7 @@ const showcaseFrames={
  bag:[415,236,133,192,238,192],
  bottle:[416,230,83,187,236,187],
  water:[415,242,95,214,267,213],
+ thermocup:[420,255,115,222,255,215],
  pen:[419,336,187,86,156],
  tote:[413,256,146,223,252,222],
  tee:[420,279,224,211,248,209],
@@ -1159,6 +1162,7 @@ function drawShowcase() {
     const atlasSize=Math.min(2048,Math.max(768,Math.ceil(500*density/256)*256));
     const state=fresh(kind),carton=isCartonMode(kind);
     if(kind==='tee')Object.assign(state,teeAppearance);
+    if(kind==='thermocup')Object.assign(state,thermocupAppearance);
     const corrugated=carton&&state.carton.material!=='bookboard';
     if(corrugated)state.carton.material='white';
     if(kind==='magneticBox')state.carton.opening=9;
@@ -1175,7 +1179,7 @@ function drawShowcase() {
      if(!merchDemoCache.has(key)&&merchDemoCache.size>=showcaseAtlasLimit)merchDemoCache.delete(merchDemoCache.keys().next().value);
      merchDemoCache.set(key,{size:atlasSize,atlas:merchAtlases(faces,layers,()=>finishes.get(demoFinish),atlasSize)});
     }
-    const pose=carton?{...showcasePose,pitch:-.54,glossy:false}:kind==='tee'?{...showcasePose,pitch:-.19,roll:.01,glossy:false}:showcasePose;
+    const pose=carton?{...showcasePose,pitch:-.54,glossy:false}:kind==='tee'?{...showcasePose,pitch:-.19,roll:.01,glossy:false}:kind==='thermocup'?{...showcasePose,glossy:false,roll:0}:showcasePose;
     drawMerch(t,showcaseWidth,carton||kind==='tee'?showcaseHeight:510,{...state,...pose,yaw:kind==='magneticBox'?angle+.78:angle,transparentBackdrop:true},merchDemoCache.get(key).atlas,{fixedOrbit:kind==='magneticBox'});
    }else{
     const bagFormat=kind==='bottle'?'bottle':'standard';

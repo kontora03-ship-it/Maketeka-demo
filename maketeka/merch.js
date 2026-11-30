@@ -1,10 +1,12 @@
 import {buildCarton,cartonSize,cartonShadow,isCartonMode} from './carton.js?v=magneticCenter1';
-import {rasterMerch} from './merch-raster.js?v=cottonTee1';
+import {rasterMerch} from './merch-raster.js?v=thermocup1';
 import {buildTee} from './tee.js?v=cottonTee1';
+import {buildThermocup,thermocupSpec} from './thermocup.js?v=thermocup1';
 import {floorAnchorY,floorShadow,paintBackdrop} from './floor.js?v=studioDepthGrid';
 import {inside} from './geometry.js?v=logoEdit2';
 
 export const merch={
+ thermocup:thermocupSpec,
  water:{name:'Бутылка для воды',details:'Ø 72 × 215 мм',width:36*Math.PI,height:142,accent:'Цвет крышки',span:235},
  pen:{name:'Шариковая ручка',details:'Ø 11 × 140 мм',width:82,height:5.5*Math.PI,accent:'Цвет клипа и кнопки',span:155},
  carton:{name:'Коробка FEFCO 0427',details:'330 × 140 × 100 мм'},
@@ -22,7 +24,7 @@ export function drawMerch(t,w,h,s,atlases={},{fixedOrbit=false}={}){
  const pose=s.scenePose,scenePoints=[];
  const roll=pen?-1.18:(s.roll??.06),cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pitch),sp=Math.sin(s.pitch),cr=Math.cos(roll),sr=Math.sin(roll);
  let scale=Math.min(w/(span*(pen?.99:.83)),h/(span*1.13))*s.zoom;
- const floorY=tee?h*.47+scale*407:floorAnchorY(w,h,s.zoom),floor=tee?407:pen?Math.abs(cr)*72+16:tote?338:119;
+ const floorY=tee?h*.47+scale*407:floorAnchorY(w,h,s.zoom),floor=tee?407:pen?Math.abs(cr)*72+16:tote?338:s.mode==='thermocup'?102:119;
  function rotate(x,y,z){if(pose)return pose.view(x,y,z);const a=cy*x+sy*z,b=cy*z-sy*x,c=cp*y-sp*b;return [cr*a-sr*c,sr*a+cr*c,sp*y+cp*b]}
  if(pose)scale=pose.scale;
  let centerX=0,centerY=0;
@@ -89,6 +91,8 @@ export function drawMerch(t,w,h,s,atlases={},{fixedOrbit=false}={}){
   for(const part of parts)part.q=part.q.map(screen);
  }else if(tee){
   buildTee(face,shadow,paper);
+ }else if(s.mode==='thermocup'){
+  buildThermocup(face,shadow,paper,accent);
  }else if(!tote){
   const profile=pen?[[0,-70,accent],[2,-70,accent],[2.8,-69,accent],[2.8,-63,accent],[4.4,-63,'#a7abad'],[5.5,-61,paper],[5.5,-48,paper],[5.5,34,paper],[5.1,47,paper],[4.8,49,'#989da0'],[1.1,67,'#bfc2c3'],[.55,70,'#424242'],[0,70.3,'#424242']]:
   [[0,-107.5,accent],[20,-107.5,accent],[22,-105.5,accent],[22,-89,accent],[21,-87,accent],[17,-86,paper],[17,-80,paper],[20,-76,paper],[29,-70,paper],[34,-64,paper],[36,-55,paper],[36,87,paper],[35.8,100,paper],[34,105,paper],[31,107.5,paper],[0,107.5,paper]];

@@ -74,7 +74,7 @@ export function rasterMerch(ctx,w,h,faces,atlases,state){
      const clothGloss=tee?(glossy?.075:.027):uv?(glossy?.10:.035):.047;
      gloss=shine*(clothGloss*(1-.55*ink)+.32*inkShine);
     }else{
-     const bodyGloss=glossy?.48:.035;
+     const bodyGloss=f.finish==='metal'?.62:f.finish==='rubber'?.015:f.finish==='plastic'?.11:glossy?.48:.035;
      gloss=shine*(bodyGloss*(1-.36*ink)+(glossy?.25:.39)*inkShine);
     }
     const j=i*4;frame.data[j]=R+(255-R)*gloss;frame.data[j+1]=G+(252-G)*gloss;frame.data[j+2]=Bb+(246-Bb)*gloss;frame.data[j+3]=255;
