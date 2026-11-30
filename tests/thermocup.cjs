@@ -33,8 +33,8 @@ const server=http.createServer((req,res)=>{
   await page.locator('#placement summary').click();
   await page.locator('#size').fill('50');await page.locator('#size').dispatchEvent('change');
   await page.locator('#angle').fill('15');await page.locator('#angle').dispatchEvent('change');
-  await page.locator('#undo').click();assert.equal(await page.locator('#angle').inputValue(),'0');
-  await page.locator('#redo').click();assert.equal(await page.locator('#angle').inputValue(),'15');
+  await page.locator('#undo').click();await page.waitForFunction(()=>document.querySelector('#angle').value==='0');
+  await page.locator('#redo').click();await page.waitForFunction(()=>document.querySelector('#angle').value==='15');
   await page.locator('#bothSides').check();
   await page.locator('#finish summary').click();await page.locator('#method').selectOption('gold');
   await page.locator('#base summary').click();

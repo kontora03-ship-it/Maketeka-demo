@@ -16,7 +16,7 @@ buildThermocup((points,color,uv,side,cloth,group,finish)=>{
   for(const vertex of p){const k=key(group,vertex),sum=normalSums.get(k)||[0,0,0];unit.forEach((v,i)=>sum[i]+=v);normalSums.set(k,sum);}
   faces.push({p,uv:uv&&ids.map(i=>uv[i]),side,color,group,finish});
  }
-},[],'#b6d9d2','#343434');
+},[],'#ffffff','#111111');
 const groups=new Map(),materials=[],materialMap=new Map();
 function material(color,finish){
  const key=color+finish;if(materialMap.has(key))return materialMap.get(key);
@@ -30,6 +30,18 @@ for(const f of faces){
   const [x,y,z]=f.p[i],sum=normalSums.get(key(f.group,f.p[i])),len=Math.hypot(...sum);
   g.indices.push(g.p.length/3);g.p.push(x/1000,(94.5-y)/1000,z/1000);g.n.push(sum[0]/len,-sum[1]/len,sum[2]/len);g.uv.push(...(f.uv?.[i]||[0,0]));
  }
+}
+// Reuse identical vertices while preserving normal and UV seams.
+for(const g of groups.values()){
+ const seen=new Map(),p=[],n=[],uv=[],indices=[];
+ for(let i=0;i<g.p.length/3;i++){
+  const P=g.p.slice(i*3,i*3+3),N=g.n.slice(i*3,i*3+3),U=g.uv.slice(i*2,i*2+2);
+  const key=[...P,...N,...U].map(v=>v.toFixed(8)).join(',');
+  let index=seen.get(key);
+  if(index===undefined){index=p.length/3;seen.set(key,index);p.push(...P);n.push(...N);uv.push(...U);}
+  indices.push(index);
+ }
+ Object.assign(g,{p,n,uv,indices});
 }
 const meshes=[...groups.values()],doc={asset:{version:'2.0',generator:'Maketeka thermocup exporter'},scene:0,scenes:[{nodes:meshes.map((_,i)=>i)}],nodes:meshes.map((g,i)=>({name:g.name,mesh:i})),meshes:[],materials,buffers:[],bufferViews:[],accessors:[],extras:{units:'metres',dimensions_mm:{diameter:82,height:189},printPanels:['Body_Print_front','Body_Print_back'],printPanel_mm:{width:36*Math.PI,height:126},note:'Static visual mockup. Printed width is nominal at mid-body; this is not a manufacturing dieline.'}};
 let offset=0;const chunks=[];

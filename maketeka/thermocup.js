@@ -1,8 +1,8 @@
 // Millimetres, Y down. Closed 82 × 189 mm travel cup; no moving lid parts.
 export const thermocupSpec={name:'Термокружка',details:'Ø 82 × 189 мм',width:36*Math.PI,height:126,accent:'Цвет крышки',span:210};
 
-export function buildThermocup(face,shadow,body='#236c68',lid='#343434'){
- const steps=128,tau=Math.PI*2;
+export function buildThermocup(face,shadow,body='#ffffff',lid='#111111'){
+ const steps=192,tau=Math.PI*2;
  function lathe(profile,color,group,{finish='',print=false,sx=1,sz=1,z=0}={}){
   const silhouette=[];
   for(let j=1;j<profile.length;j++){
@@ -27,8 +27,12 @@ export function buildThermocup(face,shadow,body='#236c68',lid='#343434'){
  lathe([[0,-72],[37,-72],[38.4,-71],[39,-69],[39,-66],[38.6,-57],[33.1,69],[32.5,82],[32,85],[30,87],[0,87]],body,'cup-body',{print:true});
  lathe([[0,85.5],[30,85.5],[31.5,87],[32,89],[31.7,92],[30,94.5],[0,94.5]],'#252b2b','cup-base',{finish:'rubber'});
  lathe([[0,-76],[38.4,-76],[39.5,-75],[39.8,-73.5],[39.8,-70.5],[39,-69],[0,-69]],'#bfc7ca','cup-rim',{finish:'metal'});
- lathe([[0,-90.5],[30,-90.5],[34,-90],[37.8,-88.5],[40,-86],[41,-83],[41,-80],[40.4,-77.5],[39,-76],[0,-76]],lid,'cup-lid',{finish:'plastic'});
+ lathe([[0,-88.8],[29,-88.8],[31,-89],[32,-90.4],[34,-91],[36,-90.7],[38,-89.5],[39.7,-87.5],[40.7,-85],[41,-83],[41,-81.5],[40.3,-81],[40.3,-80],[41,-79.5],[40.7,-78],[39,-76],[0,-76]],lid,'cup-lid',{finish:'plastic'});
+ // Fine gasket below the grip ring makes the lid/body joint legible.
+ lathe([[0,-76.5],[38.8,-76.5],[39.5,-76],[39.5,-75.3],[38.8,-74.8],[0,-74.8]],'#080808','cup-gasket',{finish:'rubber'});
  // Inset drinking port and a short oval slider sit on the top of the lid.
- lathe([[0,-90.8],[6,-90.8],[7,-90.4],[0,-90.4]],'#111918','cup-port',{sx:1.6,sz:.65,z:23,finish:'rubber'});
- lathe([[0,-94.5],[6,-94.5],[8.5,-94],[10,-92.5],[10,-91],[8,-90.3],[0,-90.3]],lid,'cup-slider',{sx:.72,sz:1.45,z:2,finish:'plastic'});
+ lathe([[0,-89.3],[6,-89.3],[7,-89],[0,-89]],'#020303','cup-port',{sx:1.6,sz:.65,z:22,finish:'rubber'});
+ lathe([[0,-94],[6,-94],[8,-93.7],[9.4,-93.5],[10,-92.5],[10,-90],[9,-89],[0,-89]],lid,'cup-slider',{sx:.72,sz:1.45,z:0,finish:'plastic'});
+ // Three raised grip ribs on the slider, modeled rather than painted.
+ for(const offset of [-5,0,5])lathe([[0,-94.5],[1,-94.5],[1.3,-94.1],[0,-94.1]],'#252525','cup-slider-rib-'+offset,{sx:3.7,sz:.55,z:offset,finish:'plastic'});
 }

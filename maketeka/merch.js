@@ -1,7 +1,7 @@
 import {buildCarton,cartonSize,cartonShadow,isCartonMode} from './carton.js?v=magneticCenter1';
-import {rasterMerch} from './merch-raster.js?v=thermocup1';
+import {rasterMerch} from './merch-raster.js?v=thermocup2';
 import {buildTee} from './tee.js?v=cottonTee1';
-import {buildThermocup,thermocupSpec} from './thermocup.js?v=thermocup1';
+import {buildThermocup,thermocupSpec} from './thermocup.js?v=thermocup2';
 import {floorAnchorY,floorShadow,paintBackdrop} from './floor.js?v=studioDepthGrid';
 import {inside} from './geometry.js?v=logoEdit2';
 
