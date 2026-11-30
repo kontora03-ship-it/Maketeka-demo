@@ -11,7 +11,7 @@ import {defaultBody,validBody,cylinder,wrapImage,drawGuides} from './cylinder.js
 import * as model from './model.js?v=showcaseHiDpi1';
 import {plane,convex,inside,stamp} from './geometry.js?v=logoEdit2';
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d'), clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
-const thermocupAppearance={cover:'#ffffff',handleColor:'#111111',glossy:false,roll:0};
+const thermocupAppearance={cover:'#ffffff',handleColor:'#111111',glossy:true,roll:0};
 const teeAppearance={cover:'#ffffff',x:.68,y:.305,width:.175};
 const fresh=mode=>({version:1,mode,crop:null,bagFormat:"standard",...(isCartonMode(mode)?{carton:freshCarton(mode)}:{}),handlePaletteVersion:2,handleColor:mode==="tote"?"#000000":merch[mode]?"#424649":"#343434",bagSide:"front",glossy:mode!=='photo'&&mode!=='tee'&&!isCartonMode(mode),studioLight:100,background:"",bothSides:false,surfaceType:'plane',body:{...defaultBody},photo:'',art:'',name:'',cover:'#ffffff',ink:'',method:'print',opacity:100,intensity:100,x:.5,y:.5,width:.32,angle:0,yaw:-.26,pitch:-.20,zoom:1,mm:0,corners:[[0,0],[1,0],[1,1],[0,1]]});
 let s=fresh('model'),photo,art,bitmap,surface,objectQuad,frameBox,ratio=1,ready=false,editPlane=false,original=false,drag=null,undo=[],redo=[],epoch=0,drawId=0,persistTimer,timer;
@@ -1179,7 +1179,7 @@ function drawShowcase() {
      if(!merchDemoCache.has(key)&&merchDemoCache.size>=showcaseAtlasLimit)merchDemoCache.delete(merchDemoCache.keys().next().value);
      merchDemoCache.set(key,{size:atlasSize,atlas:merchAtlases(faces,layers,()=>finishes.get(demoFinish),atlasSize)});
     }
-    const pose=carton?{...showcasePose,pitch:-.54,glossy:false}:kind==='tee'?{...showcasePose,pitch:-.19,roll:.01,glossy:false}:kind==='thermocup'?{...showcasePose,pitch:-.32,glossy:false,roll:.13}:showcasePose;
+    const pose=carton?{...showcasePose,pitch:-.54,glossy:false}:kind==='tee'?{...showcasePose,pitch:-.19,roll:.01,glossy:false}:kind==='thermocup'?{...showcasePose,pitch:-.32,glossy:true,roll:.13}:showcasePose;
     drawMerch(t,showcaseWidth,carton||kind==='tee'?showcaseHeight:510,{...state,...pose,yaw:kind==='magneticBox'?angle+.78:angle,transparentBackdrop:true},merchDemoCache.get(key).atlas,{fixedOrbit:kind==='magneticBox'});
    }else{
     const bagFormat=kind==='bottle'?'bottle':'standard';
